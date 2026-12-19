@@ -87,6 +87,44 @@
   const fmtDate = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) =>
     new Date(iso + "T00:00:00").toLocaleDateString("en-GB", opts);
 
+
+  /* Motion helpers. Everything is skipped when the visitor prefers reduced motion. */
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const FINE = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let io = null;
+  if ("IntersectionObserver" in window && !REDUCE) {
+    io = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        if (!en.isIntersecting) return;
+        const el = en.target; io.unobserve(el);
+        el.classList.add("in", "seen");
+        // once shown, hand the element back to its normal styles so hover effects stay snappy
+        setTimeout(() => { el.classList.remove("rv", "rv-left", "rv-right", "rv-zoom", "in"); el.style.removeProperty("--d"); }, 1700);
+      });
+    }, { threshold: 0.1, rootMargin: "0px 0px -4% 0px" });
+  }
+  const reveal = (els, variant, cols) => {
+    if (!io) return;
+    [...els].forEach((el, i) => {
+      if (el.classList.contains("rv")) return;
+      el.classList.add("rv"); if (variant) el.classList.add("rv-" + variant);
+      el.style.setProperty("--d", ((cols ? i % cols : Math.min(i, 5)) * 0.09).toFixed(2) + "s");
+      io.observe(el);
+    });
+  };
+  const confetti = (el) => {
+    if (REDUCE || !el) return;
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = Math.min(Math.max(r.top + r.height / 3, 80), innerHeight - 80);
+    const colors = ["#F5A623", "#2F86FF", "#1764C0", "#22C55E", "#ffffff", "#E8392A"];
+    const box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
+    for (let i = 0; i < 46; i++) {
+      const c = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 200;
+      c.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--tx:${(Math.cos(a) * d).toFixed(0)}px;--ty:${(Math.sin(a) * d - 90).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;animation-delay:${(Math.random() * 0.12).toFixed(2)}s`;
+      box.appendChild(c);
+    }
+    document.body.appendChild(box); setTimeout(() => box.remove(), 2000);
+  };
+
   /* Nav */
   const menu = $("#menu"), links = $("#links"), nav = $(".nav");
   menu.addEventListener("click", () => {
@@ -165,6 +203,7 @@
       (catFilter === "all" || c.cat === catFilter) &&
       (priceFilter === "all" || (priceFilter === "free") === c.free));
     $("#courseGrid").innerHTML = list.map(courseCard).join("");
+    reveal($$("#courseGrid .course"), "", 3);
     $("#courseEmpty").hidden = list.length > 0;
   };
   renderCourses();
@@ -232,6 +271,7 @@
       ${pill}${cta}
     </li>`;
   }).join("");
+  reveal($$("#batchList .batch"), "");
 
   /* Registration */
   const form = $("#regForm"), courseSel = $("#course"), batchSel = $("#batch");
@@ -306,7 +346,7 @@
     const ref = makeRef();
     $("#refNo").textContent = ref;
     $("#refMsg").textContent = `Thank you, ${form.fullName.value.trim().split(" ")[0]}. Your registration for ${c.title} is with our admissions team. We will contact you on WhatsApp at ${form.whatsapp.value.trim()} with class details. Keep this reference number for any query.`;
-    form.hidden = true; $("#regSuccess").hidden = false;
+    form.hidden = true; $("#regSuccess").hidden = false; confetti($("#regSuccess .tick"));
     $("#register").scrollIntoView({ behavior: "smooth", block: "start" });
   });
   $("#regAgain").addEventListener("click", () => {
@@ -335,6 +375,7 @@
       : `<div class="cert-status">✕ No certificate found</div>
          <p>There is no certificate with ID <b class="mono">${esc(id)}</b> in our records. If you think this is a mistake, message the academy on WhatsApp at +92 316 4252822.</p>`;
     certResult.hidden = false;
+    if (rec) confetti(certResult);
   });
   $("#demoId").addEventListener("click", () => { certId.value = "AKG-2026-0142"; vForm.requestSubmit(); });
 
@@ -362,4 +403,121 @@
   lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
 
   $("#year").textContent = new Date().getFullYear();
+
+  /* ---------- Motion: static reveals, counters, pointer effects, decorations ---------- */
+  const group = (sel, variant, cols) => reveal($$(sel), variant, cols);
+  group(".section > .wrap > .eyebrow, .section > .wrap > h2, .section > .wrap > .body, .sec-head, .center-head, .finder-grid > div:first-child", "");
+  group(".finder-card", "right");
+  group(".get-steps li", "", 3);
+  group(".about-grid > div:first-child > *", "");
+  group(".mv-card", "right");
+  group(".method-title, .steps li", "", 3);
+  group(".catalogue, .tabs", "");
+  group(".why-grid article", "", 3);
+  group(".founder-photo", "left");
+  group(".founder-copy > *", "");
+  group(".team-grid article", "", 4);
+  group(".g", "zoom", 4);
+  group(".quotes figure", "", 3);
+  group(".verify-grid > div:first-child > *", "");
+  group(".verify-card, .reg-card, .contact-card", "zoom");
+  group(".reg-side > *, .contact-grid > div:first-child > *, .faq-wrap > div:first-child > *", "");
+  group(".faq details", "");
+  group(".cta-inner > *", "");
+  group(".foot-grid > *", "", 4);
+
+  // count-up numbers in the stats card
+  const statsEl = $(".stats");
+  if (io && statsEl) {
+    const nums = $$("dt", statsEl).map((dt) => {
+      const m = dt.textContent.trim().match(/^(\d+)(.*)$/);
+      if (!m) return null;
+      dt.textContent = "0" + m[2];
+      return { dt, to: +m[1], tail: m[2] };
+    }).filter(Boolean);
+    const so = new IntersectionObserver((en) => {
+      if (!en[0].isIntersecting) return; so.disconnect();
+      const t0 = performance.now(), dur = 1400;
+      const tick = (t) => {
+        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        nums.forEach((n) => { n.dt.textContent = Math.round(n.to * e) + n.tail; });
+        if (k < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    so.observe(statsEl);
+    reveal($$(".stats > div"), "zoom", 4);
+  }
+
+  // scroll progress bar
+  const bar = $("#progress");
+  let ticking = false;
+  const onProg = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
+  };
+  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onProg); } }, { passive: true });
+  onProg();
+
+  // sparkles in the hero
+  const sp = $("#sparkles");
+  if (sp && !REDUCE) {
+    const n = innerWidth < 640 ? 12 : 24;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement("i");
+      el.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--s:${(6 + Math.random() * 12).toFixed(0)}px;--t:${(2.6 + Math.random() * 3).toFixed(1)}s;--dl:${(Math.random() * 4).toFixed(1)}s`;
+      sp.appendChild(el);
+    }
+  }
+
+  // pointer effects: hero spotlight, card spotlight and tilt (mouse only)
+  if (FINE && !REDUCE) {
+    const hero = $(".hero");
+    let raf = 0, last = null;
+    const tiltSel = ".course, .why-grid article, .get-steps li, .mv-card, .finder-card";
+    document.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || raf) return;
+      raf = requestAnimationFrame(() => {
+        raf = 0;
+        if (hero && e.target.closest && e.target.closest(".hero")) {
+          const r = hero.getBoundingClientRect();
+          hero.style.setProperty("--mx", (e.clientX - r.left) + "px"); hero.style.setProperty("--my", (e.clientY - r.top) + "px");
+        }
+        const card = e.target.closest ? e.target.closest(tiltSel) : null;
+        if (last && last !== card) { last.style.removeProperty("--rx"); last.style.removeProperty("--ry"); }
+        last = card;
+        if (!card) return;
+        const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+        card.style.setProperty("--mx", (e.clientX - r.left) + "px"); card.style.setProperty("--my", (e.clientY - r.top) + "px");
+        if (card.matches(".course, .why-grid article")) {
+          card.style.setProperty("--ry", ((px - 0.5) * 7).toFixed(2) + "deg");
+          card.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
+        }
+      });
+    }, { passive: true });
+  }
+
+  // mobile bottom bar: appears after the hero, hides while the form is on screen
+  const mbar = $("#mbar"), regSec = $("#register");
+  if (mbar && regSec && "IntersectionObserver" in window) {
+    let regVisible = false;
+    const upd = () => mbar.classList.toggle("show", scrollY > 520 && !regVisible);
+    new IntersectionObserver((en) => { regVisible = en[0].isIntersecting; upd(); }).observe(regSec);
+    window.addEventListener("scroll", upd, { passive: true });
+  }
+
+  // short logo splash on the first visit of a session
+  let seenSplash = false;
+  try { seenSplash = sessionStorage.getItem("akSplash") === "1"; sessionStorage.setItem("akSplash", "1"); } catch (_) {}
+  if (!REDUCE && !seenSplash) {
+    const root = document.documentElement; root.classList.add("splash-on"); root.classList.remove("splash-pre");
+    const sp2 = document.createElement("div"); sp2.className = "splash"; sp2.setAttribute("aria-hidden", "true");
+    sp2.innerHTML = '<div class="splash-logo"><img src="assets/logo.jpg" alt="" width="132" height="132"></div><div class="splash-bar"><i></i></div>';
+    document.body.appendChild(sp2);
+    let gone = false;
+    const done = () => { if (gone) return; gone = true; sp2.classList.add("out"); setTimeout(() => sp2.remove(), 700); };
+    window.addEventListener("load", () => setTimeout(done, 750));
+    setTimeout(done, 2600);
+  }
 })();
