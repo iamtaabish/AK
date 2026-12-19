@@ -170,20 +170,15 @@
     if (!c.free && !c.certFee) feeParts.push("Certificate included");
     return `
     <article class="course" data-cat="${c.cat}" data-free="${c.free}">
-      <div class="thumb" style="background:linear-gradient(135deg,${c.thumb[0]},${c.thumb[1]})">
-        <span class="cat">${esc(CATEGORIES[c.cat])}</span>
-        <div class="badges">${c.free ? '<span class="badge free">Free Course</span>' : '<span class="badge">Paid</span>'}<span class="badge">${esc(c.mode)}</span></div>
+      <div class="c-top" style="background:linear-gradient(135deg,${c.thumb[0]},${c.thumb[1]})">
         <span class="code" style="background:${c.icon[0]};color:${c.icon[1]}">${esc(c.code)}</span>
+        <div class="badges">${c.free ? '<span class="badge free">Free Course</span>' : '<span class="badge">Paid</span>'}<span class="badge">${esc(c.mode)}</span></div>
       </div>
       <div class="course-body">
+        <p class="c-cat">${esc(CATEGORIES[c.cat])}</p>
         <h3>${esc(c.title)}</h3>
         <p class="desc">${esc(c.desc)}</p>
-        <dl class="meta">
-          <div><dt>Duration</dt><dd>${esc(c.duration)}</dd></div>
-          <div><dt>Starts</dt><dd>${fmtDate(c.start)}</dd></div>
-          <div><dt>Schedule</dt><dd>${esc(c.schedule)}</dd></div>
-          <div><dt>Mentor</dt><dd>${esc(c.instructor)}</dd></div>
-        </dl>
+        <ul class="c-facts"><li><b>${esc(c.duration)}</b></li><li>Starts <b>${fmtDate(c.start)}</b></li></ul>
         <div class="fees">
           <div class="price">${c.free ? "Free" : rs(c.fee)} ${c.free ? "<small>no tuition</small>" : "<small>course fee</small>"}</div>
           <div class="fee-sub">${feeParts.map(esc).join("<br>")}</div>
@@ -192,7 +187,13 @@
           <div class="seats-row"><span class="status ${c.status}">${STATUS[c.status]}</span><span>${c.status === "soon" ? c.seats + " seats" : left + " of " + c.seats + " seats left"}</span></div>
           <div class="bar"><i style="width:${pct}%"></i></div>
         </div>
-        <details class="outline"><summary>Course outline</summary><ol>${c.outline.map((o) => `<li>${esc(o)}</li>`).join("")}</ol></details>
+        <details class="outline"><summary>Schedule, mentor &amp; outline</summary>
+          <dl class="meta">
+            <div><dt>Schedule</dt><dd>${esc(c.schedule)}</dd></div>
+            <div><dt>Mentor</dt><dd>${esc(c.instructor)}</dd></div>
+          </dl>
+          <ol>${c.outline.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>
+        </details>
         <div class="course-actions"><a href="#register" class="btn btn-primary btn-block" data-register="${c.id}">Register Now</a></div>
       </div>
     </article>`;
@@ -449,75 +450,4 @@
     reveal($$(".stats > div"), "zoom", 4);
   }
 
-  // scroll progress bar
-  const bar = $("#progress");
-  let ticking = false;
-  const onProg = () => {
-    ticking = false;
-    const max = document.documentElement.scrollHeight - innerHeight;
-    bar.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0);
-  };
-  window.addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(onProg); } }, { passive: true });
-  onProg();
-
-  // sparkles in the hero
-  const sp = $("#sparkles");
-  if (sp && !REDUCE) {
-    const n = innerWidth < 640 ? 12 : 24;
-    for (let i = 0; i < n; i++) {
-      const el = document.createElement("i");
-      el.style.cssText = `left:${(Math.random() * 100).toFixed(1)}%;top:${(Math.random() * 100).toFixed(1)}%;--s:${(6 + Math.random() * 12).toFixed(0)}px;--t:${(2.6 + Math.random() * 3).toFixed(1)}s;--dl:${(Math.random() * 4).toFixed(1)}s`;
-      sp.appendChild(el);
-    }
-  }
-
-  // pointer effects: hero spotlight, card spotlight and tilt (mouse only)
-  if (FINE && !REDUCE) {
-    const hero = $(".hero");
-    let raf = 0, last = null;
-    const tiltSel = ".course, .why-grid article, .get-steps li, .mv-card, .finder-card";
-    document.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse" || raf) return;
-      raf = requestAnimationFrame(() => {
-        raf = 0;
-        if (hero && e.target.closest && e.target.closest(".hero")) {
-          const r = hero.getBoundingClientRect();
-          hero.style.setProperty("--mx", (e.clientX - r.left) + "px"); hero.style.setProperty("--my", (e.clientY - r.top) + "px");
-        }
-        const card = e.target.closest ? e.target.closest(tiltSel) : null;
-        if (last && last !== card) { last.style.removeProperty("--rx"); last.style.removeProperty("--ry"); }
-        last = card;
-        if (!card) return;
-        const r = card.getBoundingClientRect(), px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--mx", (e.clientX - r.left) + "px"); card.style.setProperty("--my", (e.clientY - r.top) + "px");
-        if (card.matches(".course, .why-grid article")) {
-          card.style.setProperty("--ry", ((px - 0.5) * 7).toFixed(2) + "deg");
-          card.style.setProperty("--rx", ((0.5 - py) * 7).toFixed(2) + "deg");
-        }
-      });
-    }, { passive: true });
-  }
-
-  // mobile bottom bar: appears after the hero, hides while the form is on screen
-  const mbar = $("#mbar"), regSec = $("#register");
-  if (mbar && regSec && "IntersectionObserver" in window) {
-    let regVisible = false;
-    const upd = () => mbar.classList.toggle("show", scrollY > 520 && !regVisible);
-    new IntersectionObserver((en) => { regVisible = en[0].isIntersecting; upd(); }).observe(regSec);
-    window.addEventListener("scroll", upd, { passive: true });
-  }
-
-  // short logo splash on the first visit of a session
-  let seenSplash = false;
-  try { seenSplash = sessionStorage.getItem("akSplash") === "1"; sessionStorage.setItem("akSplash", "1"); } catch (_) {}
-  if (!REDUCE && !seenSplash) {
-    const root = document.documentElement; root.classList.add("splash-on"); root.classList.remove("splash-pre");
-    const sp2 = document.createElement("div"); sp2.className = "splash"; sp2.setAttribute("aria-hidden", "true");
-    sp2.innerHTML = '<div class="splash-logo"><img src="assets/logo.jpg" alt="" width="132" height="132"></div><div class="splash-bar"><i></i></div>';
-    document.body.appendChild(sp2);
-    let gone = false;
-    const done = () => { if (gone) return; gone = true; sp2.classList.add("out"); setTimeout(() => sp2.remove(), 700); };
-    window.addEventListener("load", () => setTimeout(done, 750));
-    setTimeout(done, 2600);
-  }
 })();
