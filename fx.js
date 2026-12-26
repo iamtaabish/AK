@@ -58,7 +58,7 @@
 
   /* ---------- floating shapes with parallax ---------- */
   const SH = ["ring", "plus", "dot", "ring2", "diamond", "dot2"];
-  const hosts = $$(".hero");
+  const hosts = [];
   const fx = [];
   hosts.forEach((h, k) => {
     if (getComputedStyle(h).position === "static") h.style.position = "relative";
