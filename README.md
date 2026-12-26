@@ -1,22 +1,10 @@
-# AK Graphics Designer Academy
+# AK Graphics Designer Academy: website
 
-Website for AK Graphics Designer Academy, Lahore. Learn • Create • Inspire.
+Static site (HTML, CSS, vanilla JS). No build step and no back end.
 
-Static site: no build step.
-
-- `index.html`: page markup
-- `styles.css`: design
-- `script.js`: course data, filters, quick course finder, registration form, certificate check, gallery
-- `assets/`: logo, founder photo, business cards
-
-## Run locally
-
-    python3 -m http.server 8000
-
-Then open http://localhost:8000.
-
-## Editing content
-
-Course fees, dates and seats, workshops and demo certificate records are at the top of `script.js`
-(`COURSES`, `WORKSHOPS`, `CERTS`). Testimonials, social links and the registration/contact forms are
-placeholders until real feedback, profiles and a backend are connected.
+- Run locally: `python3 -m http.server 8000` then open http://localhost:8000
+- Edit content in **`data.js`**: courses, fees, dates, mentors, portfolio, services, FAQ, WhatsApp number and payment details.
+  Items marked `sample: true` are placeholders until the academy confirms them.
+- Registration, project orders and contact forms open WhatsApp with a ready message (no server needed).
+- Images: `assets/posters/` (academy posters), `assets/gen/` (generated course art), `assets/` (logo, founder, favicon).
+- Hosting: pushes to `main` auto-deploy on Vercel (framework preset "Other").

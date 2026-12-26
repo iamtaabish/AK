@@ -1,453 +1,211 @@
 (() => {
   "use strict";
   document.documentElement.classList.add("js");
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const S = window.SITE, COURSES = window.COURSES, CATS = window.CATEGORIES;
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const wa = (text) => `https://wa.me/${S.whatsapp}?text=${encodeURIComponent(text)}`;
 
-  const CATEGORIES = {
-    design: "Graphic Design",
-    ai: "Artificial Intelligence",
-    freelance: "Freelancing & Digital Skills",
-    marketing: "Digital Marketing",
-    web: "Web & Creative Development",
+  /* ---------- icons ---------- */
+  const IC = {
+    live: '<rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4M10 9l5 3-5 3z"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.500 3 14.500 0 18M12 3c-3 3.500-3 14.500 0 18"/>',
+    tool: '<path d="M14.500 6.500a4 4 0 0 0-5 5L3 18l3 3 6.500-6.500a4 4 0 0 0 5-5l-2.500 2.500-2.500-.5-.5-2.500z"/>',
+    mentor: '<circle cx="9" cy="8" r="3.500"/><path d="M2.500 20c0-3.500 3-6 6.500-6s6.500 2.500 6.500 6M17 6.500a3 3 0 0 1 0 5.500M21.500 20c0-2.500-1.500-4.500-3.500-5.500"/>',
+    project: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h8"/>',
+    cert: '<circle cx="12" cy="9" r="6"/><path d="M8.500 14l-1.500 7 5-3 5 3-1.500-7M12 6.500l.8 1.700 1.800.2-1.300 1.200.4 1.800-1.700-1-1.700 1 .4-1.800L9.400 8.400l1.800-.2z"/>',
+    share: '<circle cx="6" cy="12" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="18" cy="18" r="2.500"/><path d="M8.300 10.800l7.400-3.600M8.300 13.200l7.400 3.600"/>',
+    play: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9.500l5 2.500-5 2.500z"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.800"/><path d="M21 16l-5-5-8 8"/>',
+    book: '<path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/>',
+    nib: '<path d="M12 3l5 8-5 10-5-10 5-8z"/><circle cx="12" cy="11" r="1.600"/><path d="M12 12.600V19"/>',
+    box: '<path d="M12 3l9 4.500v9L12 21l-9-4.500v-9z"/><path d="M3 7.500l9 4.500 9-4.500M12 12v9"/>',
+    card: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/>',
+    doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+    pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
   };
+  const icon = (n) => `<span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg></span>`;
 
-  // Course data: edit fees, dates and seats here until the admin panel is connected.
-  const COURSES = [
-    { id: "canva", code: "Cv", title: "Canva Design Masterclass", cat: "design", free: true,
-      desc: "Design social posts, flyers and presentations with Canva, from first click to a finished brand kit.",
-      duration: "4 weeks", schedule: "Mon · Wed · Fri, 8–9 PM", mode: "Online", instructor: "Abdul Kareem",
-      fee: 0, regFee: 500, certFee: 1000, start: "2027-01-05", seats: 40, filled: 31, status: "few",
-      thumb: ["#00A9B5", "#5B2BC9"], icon: ["linear-gradient(135deg,#00C4CC,#7D2AE8)", "#fff"],
-      outline: ["Canva interface, templates and brand kit", "Typography and colour basics", "Social media posts and stories", "Flyers, posters and presentations", "Final project: a complete brand kit"] },
-    { id: "photoshop", code: "Ps", title: "Adobe Photoshop", cat: "design", free: false,
-      desc: "Photo editing, manipulation and social media creatives with industry-standard Photoshop workflows.",
-      duration: "8 weeks", schedule: "Tue · Thu · Sat, 7–9 PM", mode: "Online + Lahore", instructor: "Abdul Kareem",
-      fee: 12000, regFee: 1000, certFee: 0, start: "2027-01-12", seats: 30, filled: 14, status: "open",
-      thumb: ["#0A2A4A", "#1764C0"], icon: ["#001E36", "#31A8FF"],
-      outline: ["Workspace, layers and selections", "Retouching and colour correction", "Masks, blend modes and compositing", "Text effects and mockups", "Social media and ad creatives", "Final project: campaign set of 6 designs"] },
-    { id: "illustrator", code: "Ai", title: "Illustrator & Logo Design", cat: "design", free: false,
-      desc: "Vector design and logo construction in Adobe Illustrator, from sketch to final brand mark.",
-      duration: "8 weeks", schedule: "Mon · Wed, 7–9 PM", mode: "Online", instructor: "Abdul Kareem",
-      fee: 15000, regFee: 1000, certFee: 0, start: "2027-01-19", seats: 25, filled: 9, status: "open",
-      thumb: ["#4A1D00", "#D96B00"], icon: ["#330000", "#FF9A00"],
-      outline: ["Pen tool and shape builder", "Logo types and concept sketching", "Grids, golden ratio and construction", "Colour, type and logo variations", "Presenting logos to clients", "Final project: logo for a real brief"] },
-    { id: "branding", code: "Br", title: "Branding & Identity", cat: "design", free: false,
-      desc: "Build complete identities: logo, colour, type, stationery and brand guidelines.",
-      duration: "6 weeks", schedule: "Sat · Sun, 4–6 PM", mode: "Lahore campus", instructor: "Abdul Kareem",
-      fee: 14000, regFee: 1000, certFee: 0, start: "2027-02-06", seats: 20, filled: 0, status: "soon",
-      thumb: ["#0B2366", "#2F86FF"], icon: ["#fff", "#0B2366"],
-      outline: ["Brand strategy and audience", "Logo system and variations", "Colour palette and typography", "Business cards and stationery", "Brand guideline document"] },
-    { id: "ai-fund", code: "Pe", title: "AI Fundamentals & Prompt Engineering", cat: "ai", free: true,
-      desc: "Understand how AI tools work and write prompts that get useful results for study and work.",
-      duration: "3 weeks", schedule: "Tue · Thu, 8–9 PM", mode: "Online", instructor: "AI course mentor",
-      fee: 0, regFee: 0, certFee: 800, start: "2026-12-15", seats: 60, filled: 22, status: "open",
-      thumb: ["#10204A", "#4B3FD1"], icon: ["#0D0D0D", "#9BE7C4"],
-      outline: ["What AI can and cannot do", "Prompt structure: role, task, context, format", "AI for writing, research and study", "AI for designers: ideas and copy", "Final task: prompt library"] },
-    { id: "ai-gen", code: "Gv", title: "AI Image & Video Generation", cat: "ai", free: false,
-      desc: "Create images, product shots and short videos with modern AI generators, and edit them for clients.",
-      duration: "4 weeks", schedule: "Mon · Wed, 9–10:30 PM", mode: "Online", instructor: "AI course mentor",
-      fee: 8000, regFee: 500, certFee: 0, start: "2027-01-08", seats: 35, filled: 30, status: "few",
-      thumb: ["#2B1B5A", "#C2417A"], icon: ["#1A0F33", "#FFB36B"],
-      outline: ["Image generators and styles", "Consistent characters and products", "AI video and motion tools", "AI avatars and voice", "Final project: short promo video"] },
-    { id: "freelance", code: "Fr", title: "Freelancing on Fiverr & Upwork", cat: "freelance", free: false,
-      desc: "Set up profiles, write gigs and proposals, and handle clients professionally from your first order.",
-      duration: "4 weeks", schedule: "Sun, 5–7 PM", mode: "Online", instructor: "Abdul Kareem",
-      fee: 6000, regFee: 500, certFee: 0, start: "2026-12-20", seats: 50, filled: 18, status: "open",
-      thumb: ["#0D5132", "#1DBF73"], icon: ["#fff", "#14A800"],
-      outline: ["Choosing a niche and services", "Fiverr gig and Upwork profile setup", "Portfolio and personal branding", "Proposals and client communication", "Payments, reviews and growth"] },
-    { id: "smm", code: "Sm", title: "Social Media Marketing", cat: "marketing", free: false,
-      desc: "Plan content, design posts, run ads and grow pages for small businesses.",
-      duration: "6 weeks", schedule: "Tue · Thu, 6–8 PM", mode: "Online + Lahore", instructor: "Guest trainer",
-      fee: 10000, regFee: 1000, certFee: 0, start: "2027-01-26", seats: 30, filled: 6, status: "open",
-      thumb: ["#5A1240", "#E1306C"], icon: ["linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)", "#fff"],
-      outline: ["Marketing fundamentals", "Content calendars and creation", "Designing posts and reels", "Meta ads basics", "Managing a client page"] },
-    { id: "figma", code: "Fg", title: "UI/UX Design with Figma", cat: "web", free: false,
-      desc: "Design websites and app screens in Figma, with UX basics, components and prototypes.",
-      duration: "8 weeks", schedule: "Mon · Wed · Fri, 7–8:30 PM", mode: "Online", instructor: "Academy mentor",
-      fee: 14000, regFee: 1000, certFee: 0, start: "2027-02-01", seats: 25, filled: 0, status: "soon",
-      thumb: ["#1E1E1E", "#7B3FE4"], icon: ["#1E1E1E", "#A259FF"],
-      outline: ["UX basics and user flows", "Figma frames, auto layout and components", "Website landing page design", "Mobile app screens", "Prototyping and handoff", "Final project: website redesign"] },
-  ];
+  /* ---------- WhatsApp links ---------- */
+  $$("[data-wa]").forEach((a) => { a.href = wa(a.dataset.wa); a.target = "_blank"; a.rel = "noopener"; });
+  $("#yr").textContent = new Date().getFullYear();
 
-  const WORKSHOPS = [
-    { title: "Free Workshop: Logo Design in 90 Minutes", date: "2026-12-13", sub: "Sunday · 6 PM · Online on Google Meet", ws: true },
-    { title: "Workshop: AI Tools Every Designer Should Know", date: "2026-12-27", sub: "Sunday · 5 PM · Lahore campus + Online", ws: true },
-  ];
-
-  // Demo certificate records until the database is connected.
-  const CERTS = {
-    "AKG-2026-0142": { name: "Muhammad Ali", course: "Canva Design Masterclass", issued: "2026-09-30" },
-    "AKG-2026-0187": { name: "Fatima Noor", course: "Adobe Photoshop", issued: "2026-10-25" },
-  };
-
-  const STATUS = { open: "Admissions open", few: "Few seats left", soon: "Coming soon" };
-  const $ = (s, el = document) => el.querySelector(s);
-  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-  const rs = (n) => "Rs " + n.toLocaleString("en-PK");
-  const fmtDate = (iso, opts = { day: "numeric", month: "short", year: "numeric" }) =>
-    new Date(iso + "T00:00:00").toLocaleDateString("en-GB", opts);
-
-
-  /* Motion helpers. Everything is skipped when the visitor prefers reduced motion. */
-  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const FINE = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  let io = null;
-  if ("IntersectionObserver" in window && !REDUCE) {
-    io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        const el = en.target; io.unobserve(el);
-        el.classList.add("in", "seen");
-        // once shown, hand the element back to its normal styles so hover effects stay snappy
-        setTimeout(() => { el.classList.remove("rv", "rv-left", "rv-right", "rv-zoom", "in"); el.style.removeProperty("--d"); }, 1700);
-      });
-    }, { threshold: 0.1, rootMargin: "0px 0px -4% 0px" });
-  }
-  const reveal = (els, variant, cols) => {
-    if (!io) return;
-    [...els].forEach((el, i) => {
-      if (el.classList.contains("rv")) return;
-      el.classList.add("rv"); if (variant) el.classList.add("rv-" + variant);
-      el.style.setProperty("--d", ((cols ? i % cols : Math.min(i, 5)) * 0.09).toFixed(2) + "s");
-      io.observe(el);
-    });
-  };
-  const confetti = (el) => {
-    if (REDUCE || !el) return;
-    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = Math.min(Math.max(r.top + r.height / 3, 80), innerHeight - 80);
-    const colors = ["#F5A623", "#2F86FF", "#1764C0", "#22C55E", "#ffffff", "#E8392A"];
-    const box = document.createElement("div"); box.className = "confetti"; box.setAttribute("aria-hidden", "true");
-    for (let i = 0; i < 46; i++) {
-      const c = document.createElement("i"), a = Math.random() * Math.PI * 2, d = 90 + Math.random() * 200;
-      c.style.cssText = `left:${x}px;top:${y}px;background:${colors[i % colors.length]};--tx:${(Math.cos(a) * d).toFixed(0)}px;--ty:${(Math.sin(a) * d - 90).toFixed(0)}px;--r:${(Math.random() * 720 - 360).toFixed(0)}deg;animation-delay:${(Math.random() * 0.12).toFixed(2)}s`;
-      box.appendChild(c);
-    }
-    document.body.appendChild(box); setTimeout(() => box.remove(), 2000);
-  };
-
-  /* Nav */
-  const menu = $("#menu"), links = $("#links"), nav = $(".nav");
-  menu.addEventListener("click", () => {
+  /* ---------- nav ---------- */
+  const nav = $("#nav"), links = $("#links"), burger = $("#burger");
+  const onScroll = () => nav.classList.toggle("scrolled", scrollY > 30);
+  addEventListener("scroll", onScroll, { passive: true }); onScroll();
+  burger.addEventListener("click", () => {
     const open = links.classList.toggle("open");
-    menu.setAttribute("aria-expanded", String(open));
+    burger.setAttribute("aria-expanded", open);
   });
-  links.addEventListener("click", (e) => {
-    if (e.target.closest("a")) { links.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); }
-  });
-  const sections = $$("main section[id]");
-  const navLinks = $$('.links > a[href^="#"]:not(.btn), .links > .dd > a[href^="#"]');
-  const onScroll = () => {
-    nav.classList.toggle("scrolled", window.scrollY > 8);
-    if (window.scrollY < 300) navLinks.forEach((a) => a.classList.remove("active"));
-  };
-  onScroll();
-  window.addEventListener("scroll", onScroll, { passive: true });
-  if ("IntersectionObserver" in window) {
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((en) => {
-        if (!en.isIntersecting) return;
-        navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + en.target.id));
-      });
-    }, { rootMargin: "-45% 0px -50% 0px" });
-    sections.forEach((s) => io.observe(s));
+  links.addEventListener("click", (e) => { if (e.target.closest("a")) { links.classList.remove("open"); burger.setAttribute("aria-expanded", false); } });
+
+  /* ---------- why ---------- */
+  const WHY = [
+    ["live", "Live online classes", "Learn in real time with your mentor and ask questions as you go."],
+    ["globe", "Remote learning", "Join from anywhere in Pakistan or abroad. All you need is a device and internet."],
+    ["tool", "Practical working", "Every lesson is hands-on: open the software and make something real."],
+    ["mentor", "Mentor support", "Clear feedback from working designers and specialists."],
+    ["project", "Project-based learning", "Guided assignments that grow into a portfolio you can show clients."],
+    ["cert", "Certificate pathway", "Participants receive a certificate, depending on the course."],
+  ];
+  $("#whyGrid").innerHTML = WHY.map(([i, t, d], n) => `<article class="why rv" style="--rd:${n * 0.06}s">${icon(i)}<h3>${t}</h3><p>${d}</p></article>`).join("");
+  $$(".why").forEach((c) => c.addEventListener("pointermove", (e) => { const r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }));
+
+  /* ---------- course helpers ---------- */
+  const byId = (id) => COURSES.find((c) => c.id === id);
+  const statusBadge = (c) => c.status === "open" ? '<span class="b open">Admissions open</span>' : '<span class="b soon">Coming soon</span>';
+
+  /* marquee of open batches */
+  const openC = COURSES.filter((c) => c.status === "open" && c.poster);
+  const posterHTML = openC.map((c) => `<a class="poster" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.title)}"><img src="${c.img}" alt="${esc(c.title)} poster" loading="lazy"><span>${esc(c.title)}</span></a>`).join("");
+  $("#track").innerHTML = posterHTML + posterHTML;
+  $("#track").addEventListener("click", (e) => { const p = e.target.closest(".poster"); if (p) openCourse(p.dataset.id); });
+  $("#track").addEventListener("keydown", (e) => { if (e.key === "Enter") { const p = e.target.closest(".poster"); if (p) openCourse(p.dataset.id); } });
+
+  /* ---------- course grid / filters ---------- */
+  let cat = "all";
+  const chips = $("#chips");
+  chips.innerHTML = [["all", "All courses"], ...Object.entries(CATS)].map(([k, v]) => `<button class="chip-b ${k === "all" ? "on" : ""}" data-cat="${k}" role="tab">${v}</button>`).join("");
+  chips.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) setCat(b.dataset.cat); });
+  function setCat(k) { cat = k; $$(".chip-b", chips).forEach((b) => b.classList.toggle("on", b.dataset.cat === k)); renderCourses(); }
+
+  function courseCard(c, i) {
+    return `<article class="course rv" style="--rd:${(i % 3) * 0.07}s" data-id="${c.id}" tabindex="0" role="button" aria-label="${esc(c.title)}, view details">
+      <div class="c-media"><img src="${c.img}" alt="${c.poster ? esc(c.title) + " poster" : ""}" loading="lazy">
+        <div class="c-badges">${statusBadge(c)}${c.badge ? `<span class="b hot">${esc(c.badge)}</span>` : ""}</div></div>
+      <div class="c-body"><span class="c-cat">${CATS[c.cat]}</span><h3>${esc(c.title)}</h3>
+        <div class="c-meta"><span>${esc(c.level)}</span><span>${esc(c.mode)}</span><span>Starts: ${esc(c.start)}</span></div>
+        <div class="c-foot"><span class="fee">${esc(c.fee)}</span><span class="c-go">Details →</span></div></div></article>`;
+  }
+  function renderCourses() {
+    const q = $("#q").value.trim().toLowerCase(), lv = $("#lvl").value, st = $("#stat").value;
+    const list = COURSES.filter((c) => (cat === "all" || c.cat === cat) && (!st || c.status === st) && (!lv || c.level.toLowerCase().includes(lv.toLowerCase())) &&
+      (!q || (c.title + " " + c.blurb + " " + CATS[c.cat]).toLowerCase().includes(q)));
+    const grid = $("#courseGrid");
+    grid.innerHTML = list.map(courseCard).join("");
+    $("#empty").hidden = list.length > 0;
+    reveal(grid);
+  }
+  ["input", "change"].forEach((ev) => { $("#q").addEventListener(ev, renderCourses); $("#lvl").addEventListener(ev, renderCourses); $("#stat").addEventListener(ev, renderCourses); });
+  $("#clearF").addEventListener("click", (e) => { e.preventDefault(); $("#q").value = ""; $("#lvl").value = ""; $("#stat").value = ""; setCat("all"); });
+  $("#courseGrid").addEventListener("click", (e) => { const c = e.target.closest(".course"); if (c) openCourse(c.dataset.id); });
+  $("#courseGrid").addEventListener("keydown", (e) => { if (e.key === "Enter") { const c = e.target.closest(".course"); if (c) openCourse(c.dataset.id); } });
+  $$("[data-cat]").forEach((a) => { if (a.tagName === "A") a.addEventListener("click", () => setCat(a.dataset.cat)); });
+
+  /* register select */
+  $("#regCourse").innerHTML = '<option value="">Choose a course…</option>' + COURSES.map((c) => `<option value="${c.id}">${esc(c.title)}${c.status === "soon" ? " (coming soon: waitlist)" : ""}</option>`).join("");
+
+  /* ---------- modals ---------- */
+  let lastFocus = null;
+  const modal = $("#modal");
+  function openModal(el) { lastFocus = document.activeElement; el.hidden = false; document.body.style.overflow = "hidden"; const x = $(".m-x", el); if (x) x.focus(); }
+  function closeAll() { $$(".modal,.lightbox").forEach((m) => (m.hidden = true)); document.body.style.overflow = ""; if (lastFocus) lastFocus.focus?.(); }
+  addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+  [modal, $("#policy"), $("#lb")].forEach((m) => m.addEventListener("click", (e) => { if (e.target === m) closeAll(); }));
+  ["mClose", "pClose", "lbClose"].forEach((id) => $("#" + id).addEventListener("click", closeAll));
+
+  function openCourse(id) {
+    const c = byId(id); if (!c) return;
+    const msg = c.status === "open"
+      ? `Hello, I want to register for "${c.title}" (${c.start}). Please share the details.`
+      : `Hello, I am interested in "${c.title}". Please let me know when the next batch starts.`;
+    $("#mBody").innerHTML = `<div class="m-media"><img src="${c.img}" alt="${c.poster ? esc(c.title) + " poster" : ""}"></div>
+      <div class="m-main"><div>${statusBadge(c)} ${c.badge ? `<span class="b hot">${esc(c.badge)}</span>` : ""}</div>
+        <h2 id="mTitle">${esc(c.title)}</h2><p>${esc(c.blurb)}</p>
+        <div class="m-facts"><div><small>Fee</small><b>${esc(c.fee)}</b></div><div><small>Start</small><b>${esc(c.start)}</b></div><div><small>Duration</small><b>${esc(c.duration)}</b></div><div><small>Class time</small><b>${esc(c.time)}</b></div><div><small>Mode</small><b>${esc(c.mode)}</b></div><div><small>Mentor</small><b>${esc(c.mentor)}</b></div></div>
+        <h4>What you will learn</h4><ul class="outline">${c.outline.map((o) => `<li>${esc(o)}</li>`).join("")}</ul>
+        ${c.sample ? '<p class="m-note">Course details are being finalised. Fee, dates and syllabus will be confirmed by the academy.</p>' : ""}
+        <a class="btn btn-amber btn-lg" href="${wa(msg)}" target="_blank" rel="noopener">${c.status === "open" ? "Register for this batch" : "Ask about this course"}</a></div>`;
+    openModal(modal);
   }
 
-  /* Courses */
-  let catFilter = "all", priceFilter = "all";
-  const tabs = $("#tabs");
-  const tabDefs = [["all", "All courses"], ...Object.entries(CATEGORIES)];
-  tabs.innerHTML = tabDefs.map(([k, label]) => {
-    const n = k === "all" ? COURSES.length : COURSES.filter((c) => c.cat === k).length;
-    return `<button class="tab${k === "all" ? " active" : ""}" data-cat="${k}" aria-pressed="${k === "all"}">${esc(label)} <span class="count">${n}</span></button>`;
-  }).join("");
+  /* ---------- mentors ---------- */
+  $("#mentorGrid").innerHTML = window.MENTORS.map((m, i) => `<article class="mentor rv" style="--rd:${i * 0.07}s"><div class="m-img"><img src="${m.img}" alt="${m.sample && m.img.endsWith(".svg") ? "" : esc(m.name)}" ${m.pos ? `style="object-position:${m.pos}"` : ""} loading="lazy">${m.sample ? '<span class="tag">Sample</span>' : ""}</div>
+    <div class="m-info"><h4>${esc(m.name)}</h4><p class="role">${esc(m.role)}</p><p>${esc(m.bio)}</p><div class="tags">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div><p class="m-courses"><b>Teaches:</b> ${esc(m.courses)}</p></div></article>`).join("");
 
-  const courseCard = (c) => {
-    const left = c.seats - c.filled;
-    const pct = Math.round((c.filled / c.seats) * 100);
-    const feeParts = [];
-    if (c.regFee) feeParts.push(`Registration ${rs(c.regFee)}`);
-    if (c.certFee) feeParts.push(`Certificate ${rs(c.certFee)}`);
-    if (!c.free && !c.certFee) feeParts.push("Certificate included");
-    return `
-    <article class="course" data-cat="${c.cat}" data-free="${c.free}">
-      <div class="c-top" style="background:linear-gradient(135deg,${c.thumb[0]},${c.thumb[1]})">
-        <span class="code" style="background:${c.icon[0]};color:${c.icon[1]}">${esc(c.code)}</span>
-        <div class="badges">${c.free ? '<span class="badge free">Free Course</span>' : '<span class="badge">Paid</span>'}<span class="badge">${esc(c.mode)}</span></div>
-      </div>
-      <div class="course-body">
-        <p class="c-cat">${esc(CATEGORIES[c.cat])}</p>
-        <h3>${esc(c.title)}</h3>
-        <p class="desc">${esc(c.desc)}</p>
-        <ul class="c-facts"><li><b>${esc(c.duration)}</b></li><li>Starts <b>${fmtDate(c.start)}</b></li></ul>
-        <div class="fees">
-          <div class="price">${c.free ? "Free" : rs(c.fee)} ${c.free ? "<small>no tuition</small>" : "<small>course fee</small>"}</div>
-          <div class="fee-sub">${feeParts.map(esc).join("<br>")}</div>
-        </div>
-        <div class="seats">
-          <div class="seats-row"><span class="status ${c.status}">${STATUS[c.status]}</span><span>${c.status === "soon" ? c.seats + " seats" : left + " of " + c.seats + " seats left"}</span></div>
-          <div class="bar"><i style="width:${pct}%"></i></div>
-        </div>
-        <details class="outline"><summary>Schedule, mentor &amp; outline</summary>
-          <dl class="meta">
-            <div><dt>Schedule</dt><dd>${esc(c.schedule)}</dd></div>
-            <div><dt>Mentor</dt><dd>${esc(c.instructor)}</dd></div>
-          </dl>
-          <ol>${c.outline.map((o) => `<li>${esc(o)}</li>`).join("")}</ol>
-        </details>
-        <div class="course-actions"><a href="#register" class="btn btn-primary btn-block" data-register="${c.id}">Register Now</a></div>
-      </div>
-    </article>`;
+  /* ---------- work ---------- */
+  const WC = [["all", "All"], ["courses", "Course posters"], ["offers", "Offers & services"], ["urdu", "Urdu designs"], ["banners", "Banners & brand"]];
+  $("#wchips").innerHTML = WC.map(([k, v], i) => `<button class="chip-b ${i === 0 ? "on" : ""}" data-w="${k}">${v}</button>`).join("");
+  let wcat = "all";
+  function renderWork() {
+    const list = window.WORK.filter((w) => wcat === "all" || w.cat === wcat);
+    $("#workGrid").innerHTML = list.map((w, i) => `<figure class="w rv" data-i="${window.WORK.indexOf(w)}"><img src="${w.img}" alt="${esc(w.title)}" loading="lazy"><span>${esc(w.title)}</span></figure>`).join("");
+    reveal($("#workGrid"));
+  }
+  $("#wchips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; wcat = b.dataset.w; $$("#wchips .chip-b").forEach((x) => x.classList.toggle("on", x === b)); renderWork(); });
+  $("#workGrid").addEventListener("click", (e) => { const f = e.target.closest(".w"); if (!f) return; const w = window.WORK[+f.dataset.i]; $("#lbImg").src = w.img; $("#lbImg").alt = w.title; $("#lbCap").textContent = w.title; openModal($("#lb")); });
+
+  /* ---------- services & order ---------- */
+  $("#svcGrid").innerHTML = window.SERVICES.map((s, i) => `<article class="svc rv" style="--rd:${(i % 2) * 0.06}s">${icon(s.i)}<div><h4>${s.t}</h4><p>${s.d}</p></div></article>`).join("");
+  $("#svcSel").innerHTML = window.SERVICES.map((s) => `<option>${s.t}</option>`).join("") + "<option>Other custom project</option>";
+
+  const phoneOK = (v) => v.replace(/\D/g, "").length >= 10;
+  function formHandler(form, errEl, build, rules) {
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const f = new FormData(form); let bad = null;
+      $$("input,select,textarea", form).forEach((el) => el.classList.remove("invalid"));
+      for (const [name, test, msg] of rules) {
+        const v = (f.get(name) || "").toString().trim();
+        if (!test(v, f)) { bad = bad || [name, msg]; form.elements[name].classList.add("invalid"); }
+      }
+      if (bad) { errEl.textContent = bad[1]; errEl.hidden = false; form.elements[bad[0]].focus(); return; }
+      errEl.hidden = true;
+      window.open(wa(build(f)), "_blank", "noopener");
+      form.reset();
+    });
+  }
+  const req = (n, m) => [n, (v) => v.length > 0, m];
+  formHandler($("#orderForm"), $("#orderErr"), (f) =>
+    `Hello AK Graphics, I would like to order a project.\nName: ${f.get("name")}\nWhatsApp: ${f.get("phone")}\nService: ${f.get("service")}\nDeadline: ${f.get("deadline") || "flexible"}\nDetails: ${f.get("msg")}`,
+    [req("name", "Please enter your name."), ["phone", phoneOK, "Please enter a valid WhatsApp number."], req("msg", "Please describe your project.")]);
+  formHandler($("#regForm"), $("#regErr"), (f) => {
+    const c = byId(f.get("course"));
+    return `Hello AK Graphics Designer Academy, I want to register.\nName: ${f.get("name")}\nWhatsApp: ${f.get("phone")}\nCity/Country: ${f.get("city")}\nEmail: ${f.get("email") || "-"}\nCourse: ${c.title} (${c.fee}, starts ${c.start})\nExperience: ${f.get("exp") || "-"}\nPlease share the next steps and payment details.`;
+  }, [req("name", "Please enter your full name."), ["phone", phoneOK, "Please enter a valid WhatsApp number."], req("city", "Please enter your city and country."),
+      ["email", (v) => !v || /^\S+@\S+\.\S+$/.test(v), "Please check your email address."], req("course", "Please choose a course."), ["agree", (v, f) => f.get("agree"), "Please accept the terms to continue."]]);
+  formHandler($("#contactForm"), $("#contactErr"), (f) => `Hello, this is ${f.get("name")} (${f.get("contact")}).\n${f.get("msg")}`,
+    [req("name", "Please enter your name."), req("contact", "Please enter your phone or email."), req("msg", "Please write a message.")]);
+
+  /* ---------- FAQ ---------- */
+  $("#faqList").innerHTML = window.FAQ.map(([q, a]) => `<details><summary>${q}</summary><p>${a}</p></details>`).join("");
+
+  /* ---------- policies (draft text) ---------- */
+  const POL = {
+    privacy: ["Privacy Policy", "We collect only the details you send us (name, WhatsApp number, city, course and project details) so we can reply and manage your admission or order. This website does not store form data; your message is sent through WhatsApp. We do not sell your information and we do not collect card or banking passwords. Payment receipts are used only to confirm your payment. Contact us to correct or remove your details. This is a draft policy pending academy approval."],
+    terms: ["Terms & Conditions", "Course dates, fees and schedules are published on this website and confirmed on WhatsApp. A seat is confirmed after payment is verified by the academy. Class links are shared only with registered students and must not be shared. Certificates are issued according to each course's completion requirements. Project enquiries are requests for review, not confirmed quotes. This is a draft pending academy approval."],
+    refund: ["Refund & Cancellation", "If a batch is cancelled by the academy, paid fees are refunded or moved to the next batch. Refund requests from students must be made on WhatsApp before the first class. Registration fees may be non-refundable once classes begin. Final rules will be confirmed by the academy. This is a draft pending academy approval."],
   };
-
-  const renderCourses = () => {
-    const list = COURSES.filter((c) =>
-      (catFilter === "all" || c.cat === catFilter) &&
-      (priceFilter === "all" || (priceFilter === "free") === c.free));
-    $("#courseGrid").innerHTML = list.map(courseCard).join("");
-    reveal($$("#courseGrid .course"), "", 3);
-    $("#courseEmpty").hidden = list.length > 0;
-  };
-  renderCourses();
-
-  tabs.addEventListener("click", (e) => {
-    const b = e.target.closest(".tab"); if (!b) return;
-    catFilter = b.dataset.cat;
-    $$(".tab", tabs).forEach((t) => { t.classList.toggle("active", t === b); t.setAttribute("aria-pressed", String(t === b)); });
-    renderCourses();
-  });
-  $$(".pt").forEach((b) => b.addEventListener("click", () => {
-    priceFilter = b.dataset.price;
-    $$(".pt").forEach((t) => { t.classList.toggle("active", t === b); t.setAttribute("aria-pressed", String(t === b)); });
-    renderCourses();
-  }));
-
-  /* Courses dropdown in the nav: jump to the course list with that category selected */
   document.addEventListener("click", (e) => {
-    const l = e.target.closest("[data-cat-link]"); if (!l) return;
-    const t = $(`.tab[data-cat="${l.dataset.catLink}"]`, tabs); if (t) t.click();
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const a = e.target.closest("[data-policy]"); if (!a) return; e.preventDefault();
+    const [t, b] = POL[a.dataset.policy]; $("#pBody").innerHTML = `<h2 id="pTitle">${t}</h2><p>${b}</p>`; openModal($("#policy"));
   });
 
-  /* Quick course finder */
-  const finderSel = $("#finderSel"), finderOut = $("#finderOut");
-  finderSel.innerHTML += Object.entries(CATEGORIES).map(([k, label]) => {
-    const opts = COURSES.filter((c) => c.cat === k).map((c) => `<option value="${c.id}">${esc(c.title)}${c.free ? " (Free)" : ""}</option>`).join("");
-    return opts ? `<optgroup label="${esc(label)}">${opts}</optgroup>` : "";
-  }).join("");
-  finderSel.addEventListener("change", () => {
-    const c = COURSES.find((x) => x.id === finderSel.value);
-    if (!c) {
-      finderOut.classList.remove("has");
-      finderOut.innerHTML = '<p class="finder-empty">Details for the course you choose will appear here.</p>';
-      return;
-    }
-    finderOut.classList.add("has");
-    finderOut.innerHTML = `
-      <div class="f-top">
-        <span class="f-code" style="background:${c.icon[0]};color:${c.icon[1]}">${esc(c.code)}</span>
-        <div><h3>${esc(c.title)}</h3><p>${esc(CATEGORIES[c.cat])} · ${esc(c.mode)}</p></div>
-      </div>
-      <dl class="f-meta">
-        <div><dt>Fee</dt><dd>${c.free ? "Free" : rs(c.fee)}</dd></div>
-        <div><dt>Duration</dt><dd>${esc(c.duration)}</dd></div>
-        <div><dt>Starts</dt><dd>${fmtDate(c.start)}</dd></div>
-      </dl>
-      <a href="#register" class="btn btn-primary btn-block" data-register="${c.id}">Register for this course →</a>`;
-  });
-
-  /* Batches */
-  const batches = [
-    ...COURSES.map((c) => ({ title: `${c.title}`, date: c.start, sub: `${c.schedule} · ${c.mode} · ${c.duration}`, status: c.status, id: c.id, free: c.free })),
-    ...WORKSHOPS,
-  ].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 7);
-  $("#batchList").innerHTML = batches.map((b) => {
-    const d = new Date(b.date + "T00:00:00");
-    const pill = b.ws ? '<span class="pill ws">Workshop</span>' : `<span class="pill ${b.status}">${STATUS[b.status]}</span>`;
-    const cta = b.ws
-      ? '<a class="btn btn-ghost" href="https://wa.me/923164252822" target="_blank" rel="noopener">Reserve seat</a>'
-      : `<a class="btn btn-ghost" href="#register" data-register="${b.id}">Register</a>`;
-    return `<li class="batch${b.ws ? " workshop" : ""}">
-      <div class="date"><b>${d.getDate()}</b><span>${d.toLocaleDateString("en-GB", { month: "short" })} ${String(d.getFullYear()).slice(2)}</span></div>
-      <div><h3>${esc(b.title)}${b.free ? ' <span class="pill open" style="vertical-align:middle;margin-left:6px">Free</span>' : ""}</h3><p class="sub">${esc(b.sub)}</p></div>
-      ${pill}${cta}
-    </li>`;
-  }).join("");
-  reveal($$("#batchList .batch"), "");
-
-  /* Registration */
-  const form = $("#regForm"), courseSel = $("#course"), batchSel = $("#batch");
-  courseSel.innerHTML += Object.entries(CATEGORIES).map(([k, label]) => {
-    const opts = COURSES.filter((c) => c.cat === k).map((c) => `<option value="${c.id}">${esc(c.title)}${c.free ? " (Free)" : ""}</option>`).join("");
-    return opts ? `<optgroup label="${esc(label)}">${opts}</optgroup>` : "";
-  }).join("");
-
-  const updateCourse = () => {
-    const c = COURSES.find((x) => x.id === courseSel.value);
-    const feeLine = $("#feeLine"), payFields = $("#payFields"), payBox = $("#payBox");
-    if (!c) {
-      batchSel.innerHTML = '<option value="">Choose a course first</option>'; batchSel.disabled = true;
-      feeLine.hidden = payFields.hidden = payBox.hidden = true; return;
-    }
-    const next = new Date(c.start + "T00:00:00"); next.setMonth(next.getMonth() + 2);
-    const nextIso = next.toISOString().slice(0, 10);
-    batchSel.disabled = false;
-    batchSel.innerHTML = `<option value="${c.start}">Starts ${fmtDate(c.start)} · ${esc(c.mode)}</option><option value="${nextIso}">Next batch · ${fmtDate(nextIso, { month: "long", year: "numeric" })}</option>`;
-    const parts = [`<span>Course fee: <b>${c.free ? "Free" : rs(c.fee)}</b></span>`];
-    if (c.regFee) parts.push(`<span>Registration: <b>${rs(c.regFee)}</b></span>`);
-    if (c.certFee) parts.push(`<span>Certificate: <b>${rs(c.certFee)}</b></span>`);
-    feeLine.innerHTML = parts.join(""); feeLine.hidden = false;
-    const payable = !c.free || c.regFee > 0;
-    payFields.hidden = !payable; payBox.hidden = !payable;
-  };
-  courseSel.addEventListener("change", updateCourse);
-
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest("[data-register]"); if (!a) return;
-    courseSel.value = a.dataset.register; updateCourse();
-  });
-
-  const rules = {
-    fullName: (v) => v.trim().length >= 3 || "Enter your full name.",
-    email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) || "Enter a valid email address, like name@gmail.com.",
-    whatsapp: (v) => /^\+?[0-9\s-]{10,16}$/.test(v.trim()) || "Enter your WhatsApp number with country code, like +92 316 4252822.",
-    city: (v) => v.trim().length >= 2 || "Enter your city.",
-    country: (v) => v.trim().length >= 2 || "Enter your country.",
-    qualification: (v) => !!v || "Select your qualification.",
-    course: (v) => !!v || "Choose a course.",
-    batch: (v) => !!v || "Choose a batch.",
-  };
-
-  const makeRef = () => {
-    const y = new Date().getFullYear();
-    const n = new Uint32Array(1); crypto.getRandomValues(n);
-    return `AKGDA-${y}-${String(n[0] % 100000).padStart(5, "0")}`;
-  };
-
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    if (form.website.value) return;
-    const errs = [];
-    $$(".invalid", form).forEach((el) => el.classList.remove("invalid"));
-    for (const [name, check] of Object.entries(rules)) {
-      const el = form.elements[name]; const r = check(el.value);
-      if (r !== true) { el.classList.add("invalid"); errs.push(r); }
-    }
-    if (!$("#payFields").hidden && !form.payStatus.value) { form.payStatus.classList.add("invalid"); errs.push("Select your payment status."); }
-    if (form.payStatus.value === "Paid" && !form.payShot.files.length) { form.payShot.classList.add("invalid"); errs.push("Upload your payment screenshot."); }
-    if (!$("#agree").checked) errs.push("Please accept the Terms & Conditions.");
-    const errEl = $("#regError");
-    if (errs.length) {
-      errEl.textContent = errs[0] + (errs.length > 1 ? ` (${errs.length - 1} more field${errs.length > 2 ? "s" : ""} to fix)` : "");
-      errEl.hidden = false;
-      const first = $(".invalid", form); if (first) first.focus();
-      return;
-    }
-    errEl.hidden = true;
-    const c = COURSES.find((x) => x.id === courseSel.value);
-    const ref = makeRef();
-    $("#refNo").textContent = ref;
-    $("#refMsg").textContent = `Thank you, ${form.fullName.value.trim().split(" ")[0]}. Your registration for ${c.title} is with our admissions team. We will contact you on WhatsApp at ${form.whatsapp.value.trim()} with class details. Keep this reference number for any query.`;
-    form.hidden = true; $("#regSuccess").hidden = false; confetti($("#regSuccess .tick"));
-    $("#register").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-  $("#regAgain").addEventListener("click", () => {
-    form.reset(); updateCourse(); form.hidden = false; $("#regSuccess").hidden = true; $("#fullName").focus();
-  });
-  form.addEventListener("input", (e) => e.target.classList.remove("invalid"));
-
-  /* Certificate verification */
-  const vForm = $("#verifyForm"), certId = $("#certId"), certResult = $("#certResult"), certError = $("#certError");
-  vForm.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const id = certId.value.trim().toUpperCase();
-    certResult.hidden = true;
-    if (!/^AKG-\d{4}-\d{4}$/.test(id)) {
-      certError.textContent = "Certificate IDs look like AKG-2026-0142. Check the ID printed on the certificate.";
-      certError.hidden = false; certId.classList.add("invalid"); return;
-    }
-    certError.hidden = true; certId.classList.remove("invalid");
-    const rec = CERTS[id];
-    certResult.className = "cert-result " + (rec ? "ok" : "no");
-    certResult.innerHTML = rec
-      ? `<div class="cert-status">✓ Verified certificate</div>
-         <dl><dt>Student</dt><dd>${esc(rec.name)}</dd><dt>Course</dt><dd>${esc(rec.course)}</dd>
-         <dt>Certificate ID</dt><dd class="mono">${esc(id)}</dd><dt>Issued</dt><dd>${fmtDate(rec.issued, { day: "numeric", month: "long", year: "numeric" })}</dd>
-         <dt>Status</dt><dd>Valid · issued by AK Graphics Designer Academy</dd></dl>`
-      : `<div class="cert-status">✕ No certificate found</div>
-         <p>There is no certificate with ID <b class="mono">${esc(id)}</b> in our records. If you think this is a mistake, message the academy on WhatsApp at +92 316 4252822.</p>`;
-    certResult.hidden = false;
-    if (rec) confetti(certResult);
-  });
-  $("#demoId").addEventListener("click", () => { certId.value = "AKG-2026-0142"; vForm.requestSubmit(); });
-
-  /* Contact */
-  $("#contactForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const f = e.currentTarget; const err = $("#contactError");
-    const fields = ["cName", "cEmail", "cMsg"].map((id) => $("#" + id));
-    const empty = fields.filter((el) => !el.value.trim());
-    fields.forEach((el) => el.classList.toggle("invalid", empty.includes(el)));
-    if (empty.length) { err.textContent = "Please fill in your name, contact and message."; err.hidden = false; empty[0].focus(); return; }
-    err.hidden = true; f.reset(); $("#contactSent").hidden = false;
-  });
-
-  /* Gallery lightbox */
-  const lb = $("#lightbox"), lbBody = $("#lbBody"), lbCap = $("#lbCap");
-  $("#gallery").addEventListener("click", (e) => {
-    const g = e.target.closest(".g"); if (!g) return;
-    const media = g.querySelector("img, .art").cloneNode(true);
-    lbBody.replaceChildren(media);
-    lbCap.innerHTML = `${esc(g.dataset.title)}<small>${esc(g.dataset.cat)}</small>`;
-    if (typeof lb.showModal === "function") lb.showModal();
-  });
-  $("#lbClose").addEventListener("click", () => lb.close());
-  lb.addEventListener("click", (e) => { if (e.target === lb) lb.close(); });
-
-  $("#year").textContent = new Date().getFullYear();
-
-  /* ---------- Motion: static reveals, counters, pointer effects, decorations ---------- */
-  const group = (sel, variant, cols) => reveal($$(sel), variant, cols);
-  group(".section > .wrap > .eyebrow, .section > .wrap > h2, .section > .wrap > .body, .sec-head, .center-head, .finder-grid > div:first-child", "");
-  group(".finder-card", "right");
-  group(".get-steps li", "", 3);
-  group(".about-grid > div:first-child > *", "");
-  group(".mv-card", "right");
-  group(".method-title, .steps li", "", 3);
-  group(".catalogue, .tabs", "");
-  group(".why-grid article", "", 3);
-  group(".founder-photo", "left");
-  group(".founder-copy > *", "");
-  group(".team-grid article", "", 4);
-  group(".g", "zoom", 4);
-  group(".quotes figure", "", 3);
-  group(".verify-grid > div:first-child > *", "");
-  group(".verify-card, .reg-card, .contact-card", "zoom");
-  group(".reg-side > *, .contact-grid > div:first-child > *, .faq-wrap > div:first-child > *", "");
-  group(".faq details", "");
-  group(".cta-inner > *", "");
-  group(".foot-grid > *", "", 4);
-
-  // count-up numbers in the stats card
-  const statsEl = $(".stats");
-  if (io && statsEl) {
-    const nums = $$("dt", statsEl).map((dt) => {
-      const m = dt.textContent.trim().match(/^(\d+)(.*)$/);
-      if (!m) return null;
-      dt.textContent = "0" + m[2];
-      return { dt, to: +m[1], tail: m[2] };
-    }).filter(Boolean);
-    const so = new IntersectionObserver((en) => {
-      if (!en[0].isIntersecting) return; so.disconnect();
-      const t0 = performance.now(), dur = 1400;
-      const tick = (t) => {
-        const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
-        nums.forEach((n) => { n.dt.textContent = Math.round(n.to * e) + n.tail; });
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }, { threshold: 0.4 });
-    so.observe(statsEl);
-    reveal($$(".stats > div"), "zoom", 4);
+  /* ---------- reveal + counters ---------- */
+  const io = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((en) => {
+    if (!en.isIntersecting) return; en.target.classList.add("in"); io.unobserve(en.target);
+    const n = $("[data-count]", en.target); if (n) count(n);
+  }), { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) : null;
+  function reveal(root = document) { $$(".rv", root).forEach((el) => (io ? io.observe(el) : el.classList.add("in"))); }
+  function count(el) {
+    const end = +el.dataset.count, suf = el.dataset.suffix || "", t0 = performance.now(), dur = 1400;
+    if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    const tick = (t) => { const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3); el.textContent = Math.round(end * e) + suf; if (p < 1) requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
   }
 
+  /* ---------- hero parallax ---------- */
+  const hero = $(".hero"), portrait = $("#portrait");
+  if (matchMedia("(hover:hover) and (min-width:961px) and (prefers-reduced-motion:no-preference)").matches) {
+    hero.addEventListener("pointermove", (e) => {
+      const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+      portrait.style.transform = `perspective(1200px) rotateY(${-6 + x * 8}deg) rotateX(${2 - y * 6}deg)`;
+      $(".o1").style.transform = `translate(${x * 60}px,${y * 40}px)`; $(".o2").style.transform = `translate(${x * -70}px,${y * -40}px)`;
+    });
+    hero.addEventListener("pointerleave", () => { portrait.style.transform = ""; $(".o1").style.transform = ""; $(".o2").style.transform = ""; });
+  }
+
+  renderCourses(); renderWork(); reveal();
 })();
