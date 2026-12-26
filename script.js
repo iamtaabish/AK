@@ -207,5 +207,6 @@
     hero.addEventListener("pointerleave", () => { portrait.style.transform = ""; $(".o1").style.transform = ""; $(".o2").style.transform = ""; });
   }
 
+  window.openCourse = openCourse;
   renderCourses(); renderWork(); reveal();
 })();
