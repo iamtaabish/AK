@@ -806,3 +806,36 @@ h2{font-size:clamp(2.1rem,5vw,3.7rem);letter-spacing:-.035em}
 .hero>*:not(.snow):not(.fxs):not(.hero-bg),.dark>.wrap,.enrol>*:not(.snow),.cta-band>.wrap,#mentors>.wrap,#work>.wrap,#partner>.wrap{position:relative;z-index:1}
 .fxs{opacity:.7}
 .hero .fxs{opacity:.45}
+
+/* ===== consistent cream theme (hero, footer and CTA band stay navy as bookends) ===== */
+.fxs{opacity:.4}.hero .fxs .ring{border-color:rgba(255,182,39,.5)}
+.chip-b{color:#4A4A5C;background:#FFFCF6;border:1px solid #E6DAC3}
+.chip-b:hover{background:#fff;color:#0F1A55;border-color:#CDBB98}
+.chip-b.on{color:#2A1800}
+.search,.finder-row select{background:#FFFCF6;border:1px solid #E6DAC3;color:#10142E}
+.search svg{stroke:#7A7568}.search input{color:#10142E}.search input::placeholder{color:#9A927F}
+.past article{background:#FFFCF6;border:1px solid #E6DAC3}.past b{color:#10142E}.past span{color:#7A7568}
+.w{border:1px solid #E6DAC3;background:#EFE4CF;box-shadow:0 14px 30px -18px rgba(15,26,85,.35)}
+.pay{background:#FFFCF6;border:1px solid #E6DAC3}
+.pay h4{color:#10142E}.pay dl div{border-bottom:1px dashed #D8C9A8}.pay dt{color:#7A7568}.pay dd{color:#10142E}
+#register .reg-note,#register .pay p,#register .small{color:#6A6558}
+.guide{background:#FFFCF6;border:1px solid #E6DAC3;box-shadow:0 20px 44px -28px rgba(15,26,85,.35)}
+.guide h3{color:#10142E}
+.g-opt{background:#F8F1E4;border:1.5px solid #E6DAC3;color:#10142E}
+.g-opt:hover{background:#fff;border-color:#CDBB98}
+.g-opt.on{background:#0F1A55;color:#fff;border-color:#0F1A55}
+.g-res{background:#F8F1E4}.g-res h4{color:#10142E}.g-res p{color:#4A4A5C}.g-res small{color:#B26A00}
+.link-arrow{color:#2338C9}
+.course{box-shadow:0 18px 40px -26px rgba(15,26,85,.4)}
+/* subtle grain on navy bookends */
+.hero::after,.cta-band::after,.foot::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.foot{position:relative}
+.c-cat{color:#B26A00}
+.course h3{color:#10142E}
+.c-meta{color:#5C5A66}
+.c-foot{border-top:1px solid #E6DAC3}
+.c-foot b,.c-fee{color:#10142E}
+.c-foot .link-arrow,.c-foot span:last-child{color:#2338C9}
+.course:hover{border-color:#FFB627;box-shadow:0 30px 60px -28px rgba(15,26,85,.5)}
+.course .fee{color:#10142E;font-weight:800}
+.course .c-go{color:#2338C9;font-weight:700}

@@ -54,15 +54,15 @@
     new IntersectionObserver((es) => es.forEach((e) => { on = e.isIntersecting; if (on && !raf) raf = requestAnimationFrame(draw); })).observe(host);
   }
   const mob = innerWidth < 700;
-  $$(".hero,.enrol,#courses,#register,.cta-band").forEach((h) => snow(h, mob ? 38 : 80));
+  /* snow removed: too distracting */
 
   /* ---------- floating shapes with parallax ---------- */
   const SH = ["ring", "plus", "dot", "ring2", "diamond", "dot2"];
-  const hosts = $$(".hero,#courses,#mentors,#work,#register,.cta-band,#partner");
+  const hosts = $$(".hero");
   const fx = [];
   hosts.forEach((h, k) => {
     if (getComputedStyle(h).position === "static") h.style.position = "relative";
-    for (let i = 0; i < (mob ? 3 : 5); i++) {
+    for (let i = 0; i < (mob ? 2 : 4); i++) {
       const el = document.createElement("span"); el.className = "fxs"; el.setAttribute("aria-hidden", "true");
       const t = SH[(k + i) % SH.length];
       el.innerHTML = `<i class="${t}"></i>`;
