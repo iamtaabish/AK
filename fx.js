@@ -125,4 +125,8 @@
       $("#gGo").onclick = () => window.openCourse && window.openCourse(c.id);
     });
   }
+
+  /* portfolio: show first designs on phones, rest on demand */
+  const mw = $("#moreW"), wg = $("#workGrid");
+  if (mw && wg) mw.addEventListener("click", () => { const c = wg.classList.toggle("collapsed"); mw.textContent = c ? "Show all designs" : "Show fewer"; });
 })();

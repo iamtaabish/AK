@@ -113,16 +113,16 @@ window.COURSES = [
 
 window.MENTORS = [
   { name: "Abdul Kareem", role: "Founder & CEO · Graphic Designer", img: "assets/founder-new.jpg", pos: "50% 18%",
-    bio: "Freelance graphic designer with 2+ years of professional experience, including client projects on Fiverr. Works with Photoshop, Illustrator, Canva Pro and CorelDRAW.",
+    bio: "Graphic designer and freelancer with 2+ years of experience.",
     tags: ["Photoshop", "Illustrator", "Canva Pro", "CorelDRAW"], courses: "Photoshop & Illustrator · Photoshop (Urdu)" },
   { name: "Farah Zeeshan", role: "Mentor · Claude AI Course", img: "assets/gen/mentor-farah.svg", sample: true,
-    bio: "Leads the Claude AI course: prompt engineering, AI content creation and productivity workflows. Profile photo and full bio coming soon.",
+    bio: "Leads the Claude AI course.",
     tags: ["Claude AI", "Prompting", "AI content"], courses: "Claude AI Course (Batch 01)" },
   { name: "Mentor to be announced", role: "AI & Web", img: "assets/gen/mentor-2.svg", sample: true,
-    bio: "A new mentor will be introduced here with photo, experience and the courses they teach.",
+    bio: "To be introduced soon.",
     tags: ["AI Web Development"], courses: "AI Web Development" },
   { name: "Mentor to be announced", role: "Business & Freelancing", img: "assets/gen/mentor-3.svg", sample: true,
-    bio: "A new mentor will be introduced here with photo, experience and the courses they teach.",
+    bio: "To be introduced soon.",
     tags: ["eBay", "Freelancing"], courses: "eBay Practical Training" },
 ];
 
