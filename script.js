@@ -122,7 +122,7 @@
   }
 
   /* ---------- mentors ---------- */
-  $("#mentorGrid").innerHTML = window.MENTORS.map((m, i) => `<article class="mentor rv" style="--rd:${i * 0.07}s"><div class="m-img"><img src="${m.img}" alt="${m.sample && m.img.endsWith(".svg") ? "" : esc(m.name)}" ${m.pos ? `style="object-position:${m.pos}"` : ""} loading="lazy"></div>
+  $("#mentorGrid").innerHTML = window.MENTORS.map((m, i) => `<article class="mentor rv" style="--rd:${i * 0.07}s"><div class="m-img"><img src="${m.img}" alt="${m.sample && m.img.endsWith(".svg") ? "" : esc(m.name)}" ${m.crop ? `style="--w:${m.crop.split(",")[0]}%;--l:${m.crop.split(",")[1]}%;--t:${m.crop.split(",")[2]}%"` : ""} loading="lazy"></div>
     <div class="m-info"><h4>${esc(m.name)}</h4><p class="role">${esc(m.role)}</p><p>${esc(m.bio)}</p><div class="tags">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>${m.courses ? `<p class="m-courses"><b>Teaches:</b> ${esc(m.courses)}</p>` : ""}</div></article>`).join("");
 
   /* ---------- work ---------- */
