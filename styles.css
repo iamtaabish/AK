@@ -949,3 +949,21 @@ body{background:var(--cream)}
 .f-photo img{position:absolute;left:50%;bottom:0;translate:-50% 0;height:97%;width:auto !important;max-width:none;object-fit:contain;filter:drop-shadow(0 22px 26px rgba(80,40,0,.3))}
 @media (max-width:640px){.f-photo{aspect-ratio:1/1.1;max-width:360px;margin-inline:auto}}
 @media (prefers-reduced-motion:reduce){.st-card,.st-ring,.st-sun,.st-card i{animation:none}}
+
+/* ===== mentors: photos on dark glow panels (black backgrounds blend away) ===== */
+.mentor-grid{grid-template-columns:repeat(3,1fr);gap:24px}
+.m-img{aspect-ratio:4/5;background:radial-gradient(ellipse 70% 60% at 50% 62%,#4A3414 0%,#1E1709 55%,#0B0A0A 100%);position:relative;border-bottom:3px solid #FFB627}
+.m-img::before{content:"";position:absolute;left:12%;right:12%;top:10%;bottom:-30%;border-radius:999px 999px 0 0;border:2px solid rgba(255,211,107,.35);pointer-events:none}
+.m-img img{mix-blend-mode:lighten;position:relative}
+.mentor{border-radius:24px}
+.mentor:hover .m-img img{transform:scale(1.04)}
+.m-info .role{color:#9A5B00}
+.tags span{background:#F1E7D3;color:#4A3A16}
+@media (max-width:960px){.mentor-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.mentor-grid{display:flex}.mentor{flex:0 0 78%}}
+/* founder section photo */
+.f-photo{overflow:hidden;border-radius:28px;background:radial-gradient(ellipse 70% 60% at 50% 62%,#4A3414 0%,#1E1709 55%,#0B0A0A 100%);box-shadow:0 40px 80px -40px rgba(80,45,0,.7);aspect-ratio:4/4.6;border:3px solid #FFB627}
+.f-photo::before{content:"";position:absolute;left:10%;right:10%;top:8%;bottom:-30%;border-radius:999px 999px 0 0;border:2px solid rgba(255,211,107,.35)}
+.f-photo img{position:absolute;inset:0;left:0;bottom:auto;translate:none;width:100% !important;height:100%;object-fit:cover;mix-blend-mode:lighten;filter:none}
+.fp-tag{position:absolute;left:16px;bottom:16px;background:#FFB627;color:#2A1800;font:800 .8rem var(--font);padding:.45rem .9rem;border-radius:99px;z-index:2}
+@media (max-width:640px){.f-photo{max-width:none;aspect-ratio:4/4.6}}

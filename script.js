@@ -122,8 +122,8 @@
   }
 
   /* ---------- mentors ---------- */
-  $("#mentorGrid").innerHTML = window.MENTORS.map((m, i) => `<article class="mentor rv" style="--rd:${i * 0.07}s"><div class="m-img"><img src="${m.img}" alt="${m.sample && m.img.endsWith(".svg") ? "" : esc(m.name)}" ${m.pos ? `style="object-position:${m.pos}"` : ""} loading="lazy">${m.sample ? '<span class="tag">Sample</span>' : ""}</div>
-    <div class="m-info"><h4>${esc(m.name)}</h4><p class="role">${esc(m.role)}</p><p>${esc(m.bio)}</p><div class="tags">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div><p class="m-courses"><b>Teaches:</b> ${esc(m.courses)}</p></div></article>`).join("");
+  $("#mentorGrid").innerHTML = window.MENTORS.map((m, i) => `<article class="mentor rv" style="--rd:${i * 0.07}s"><div class="m-img"><img src="${m.img}" alt="${m.sample && m.img.endsWith(".svg") ? "" : esc(m.name)}" ${m.pos ? `style="object-position:${m.pos}"` : ""} loading="lazy"></div>
+    <div class="m-info"><h4>${esc(m.name)}</h4><p class="role">${esc(m.role)}</p><p>${esc(m.bio)}</p><div class="tags">${m.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>${m.courses ? `<p class="m-courses"><b>Teaches:</b> ${esc(m.courses)}</p>` : ""}</div></article>`).join("");
 
   /* ---------- work ---------- */
   const WC = [["all", "All"], ["courses", "Course posters"], ["offers", "Offers & services"], ["urdu", "Urdu designs"], ["banners", "Banners & brand"]];
